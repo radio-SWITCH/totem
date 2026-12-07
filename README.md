@@ -1,25 +1,41 @@
 # Totem informacyjny ZSI Kielce
 
-Strona wyświetlana na totemie w Zespole Szkół Informatycznych w Kielcach: zegar i plan dnia, pogoda, aktualności, kolejka utworów radiowęzła, quizy, ciekawostki z nauki i kosmosu, plakaty. Obok totemu w repo jest quiz językowy na Europejski Dzień Języków (`quiz-edj/`). Całość to zwykłe pliki statyczne (bez budowania), publikowane przez GitHub Pages.
+Strona wyświetlana na totemie w Zespole Szkół Informatycznych w Kielcach: zegar i plan dnia, pogoda, aktualności, kolejka utworów radiowęzła, quizy, ciekawostki z nauki i kosmosu oraz plakaty. Obok totemu w repozytorium znajduje się quiz językowy na Europejski Dzień Języków (`quiz-edj/`). Całość to statyczne pliki (bez kroku budowania), publikowane przez GitHub Pages.
 
-## Struktura repo
+## Spis treści
 
+* [Struktura repozytorium](#struktura-repozytorium)
+* [Uruchomienie lokalne](#uruchomienie-lokalne)
+* [Parametry adresu (podgląd i testy)](#parametry-adresu-podgląd-i-testy)
+* [Konfiguracja](#konfiguracja)
+* [Konwencje w repozytorium](#konwencje-w-repozytorium)
+* [Plakaty](#plakaty)
+* [Kolejka radiowęzła i harmonogramy (cron jobs)](#kolejka-radiowęzła-i-harmonogramy-cron-jobs)
+* [Publikacja](#publikacja)
+
+## Struktura repozytorium
+
+```text
 totem/
-├── index.html         układ strony totemu
-├── style.css          style (zmienne --color-*, sekcje z banerami)
-├── script.js          logika (blok CONFIG na górze, sekcje z banerami)
-├── posters/           plakaty pokazywane na całym ekranie (posters.json + obrazy, patrz posters/README.md)
-├── quiz-edj/          quiz „Jaki to język?” (index.html, style.css, script.js, audio/*.mp3)
+├── index.html                    układ strony totemu
+├── style.css                     style (zmienne --color-*, sekcje z banerami)
+├── script.js                     logika (blok CONFIG na górze, sekcje z banerami)
+├── posters/                      plakaty pokazywane na całym ekranie (posters.json + obrazy)
+├── quiz-edj/                     quiz „Jaki to język?” (index.html, style.css, script.js, audio/*.mp3)
 ├── .github/workflows/queue.yml   pobieranie kolejki radiowęzła (workflow „Update radio queue”)
 └── README.md
+```
 
-## Uruchomienie lokalnie
+## Uruchomienie lokalne
 
-Wystarczy dowolny serwer statyczny (otwarcie pliku z dysku nie zadziała, bo strona pobiera dane):
+Wystarczy dowolny serwer statyczny (otwarcie pliku bezpośrednio z dysku nie zadziała, ponieważ strona pobiera dane):
 
+```bash
 python3 -m http.server 8000
+```
 
-Totem: `http://localhost:8000/`, quiz: `http://localhost:8000/quiz-edj/`.
+* Totem: `http://localhost:8000/`
+* Quiz: `http://localhost:8000/quiz-edj/`
 
 ## Parametry adresu (podgląd i testy)
 
@@ -31,62 +47,84 @@ Totem: `http://localhost:8000/`, quiz: `http://localhost:8000/quiz-edj/`.
 
 ## Konfiguracja
 
-Wszystko, co się zmienia (klucze API, adresy serwisów WordPress, lokalizacja, godziny trybu nocnego, częstotliwość odświeżania każdego kafelka), jest w jednym miejscu: obiekt `CONFIG` na początku `script.js`. Ustawienia quizu są w `CONFIG` na początku `quiz-edj/script.js`.
+Wszystkie zmienne ustawienia (klucze API, adresy serwisów WordPress, lokalizacja, godziny trybu nocnego, częstotliwość odświeżania każdego kafelka) znajdują się w obiekcie `CONFIG` na początku `script.js`. Ustawienia quizu są w obiekcie `CONFIG` na początku `quiz-edj/script.js`.
 
-Uwaga o kluczach: repo jest publiczne, a klucz w kodzie front-endu widzi każdy. Trzymamy tam wyłącznie klucze darmowe, a najlepiej takie, które da się ograniczyć do domeny. Jeśli któryś klucz był kiedyś nadużyty, wygeneruj nowy u dostawcy i wpisz go w `CONFIG`. To samo dotyczy PIN-u organizatora quizu (`adminPin`): jest widoczny w kodzie, więc chroni tylko przed przypadkowym wejściem.
+Uwaga o bezpieczeństwie: repozytorium jest publiczne, więc każdy może zobaczyć kod front-endu. W `CONFIG` przechowujemy wyłącznie darmowe klucze (najlepiej z ograniczeniem do domeny). Jeśli któryś klucz został ujawniony lub nadużyty, należy wygenerować nowy u dostawcy i zaktualizować go w `CONFIG`. PIN organizatora quizu (`adminPin`) również jest widoczny w kodzie i chroni wyłącznie przed przypadkowym wejściem.
 
-## Konwencje (obowiązują w całym repo)
+## Konwencje w repozytorium
 
-**Język.** Nazwy techniczne (pliki, foldery, funkcje, zmienne, klasy, id, klucze JSON) po angielsku. Komentarze i teksty widoczne dla użytkownika po polsku.
+### Język i nazewnictwo
 
-| Co | Zasada | Przykłady |
+Nazwy techniczne (pliki, foldery, funkcje, zmienne, klasy, `id`, klucze JSON) piszemy po angielsku, a komentarze i teksty widoczne dla użytkownika po polsku.
+
+| Element | Zasada | Przykłady |
 |---|---|---|
-| Pliki i foldery | małe litery, kebab-case, bez spacji | `quiz-edj/`, `posters.json` |
-| Funkcje i zmienne JS | camelCase, funkcja = czasownik + rzecz | `loadNews`, `updateClock`, `showQuizQuestion` |
-| Stałe JS | UPPER_SNAKE_CASE | `QUIZ_LENGTH`, `LESSON_SCHEDULE`, `NAMEDAYS` |
-| Ustawienia | tylko w obiekcie `CONFIG` | `CONFIG.refreshMs.weather` |
-| Klucze JSON | camelCase | `showSeconds`, `estimatedPlayAt` |
-| `id` w HTML | camelCase, przedrostek = nazwa panelu | `spaceImage`, `quizOptions`, `playButton` |
-| Klasy CSS | kebab-case; modyfikator przez `--`; stan przez `is-*` | `panel--news`, `btn--primary`, `is-open` |
+| Pliki i foldery | małe litery, `kebab-case`, bez spacji | `quiz-edj/`, `posters.json` |
+| Funkcje i zmienne JS | `camelCase`, funkcja = czasownik + rzecz | `loadNews`, `updateClock`, `showQuizQuestion` |
+| Stałe JS | `UPPER_SNAKE_CASE` | `QUIZ_LENGTH`, `LESSON_SCHEDULE`, `NAMEDAYS` |
+| Ustawienia | wyłącznie w obiekcie `CONFIG` | `CONFIG.refreshMs.weather` |
+| Klucze JSON | `camelCase` | `showSeconds`, `estimatedPlayAt` |
+| `id` w HTML | `camelCase`, przedrostek = nazwa panelu | `spaceImage`, `quizOptions`, `playButton` |
+| Klasy CSS | `kebab-case`, modyfikator `--`, stan `is-*` | `panel--news`, `btn--primary`, `is-open` |
 | Zmienne CSS | `--color-*`, `--radius-*`, `--font-*`, `--shadow-*` | `--color-accent`, `--radius-lg` |
 
-**Komentarze.** Każdy plik zaczyna się nagłówkiem z opisem i konwencjami. Każda sekcja ma baner w jednym formacie (taki sam w HTML, CSS i JS), w którym podajemy też źródło danych:
+### Komentarze, commity i CSS
 
-/* ==========================================================================
-   POGODA
-   Źródło: WeatherAPI.com (klucz w CONFIG).
-   ========================================================================== */
+* **Komentarze:** każdy plik zaczyna się nagłówkiem z opisem i konwencjami, a każda sekcja ma ujednolicony baner (w HTML, CSS i JS) wskazujący również źródło danych:
+  ```text
+  /* ==========================================================================
+     POGODA
+     Źródło: WeatherAPI.com (klucz w CONFIG).
+     ========================================================================== */
+  ```
+  W HTML stosujemy `<!-- ========== NAZWA ========== -->`. Wcięcia: 4 spacje.
+* **Commity:** komunikaty piszemy po angielsku w trybie rozkazującym, np. `Add Code Week poster`, `Fix queue refresh`.
+* **CSS:** `style.css` rozrastał się przez kolejne poprawki, dlatego późniejsze sekcje (np. nakładki wizualne) mogą nadpisywać wcześniejsze reguły. Nie przestawiaj sekcji bez sprawdzenia wyglądu.
 
-W HTML: `<!-- ========== NAZWA ========== -->`. Wcięcia: 4 spacje.
+## Plakaty
 
-**Commity.** Komunikaty po angielsku, w trybie rozkazującym: `Add Code Week poster`, `Fix queue refresh`.
+Szczegóły dodawania plakatów opisuje [`posters/README.md`](posters/README.md).
 
-**Uwaga o CSS.** `style.css` powstał z kolejnych łatek, więc późniejsze sekcje (np. „WYGLĄD: SZKŁO…”) nadpisują wcześniejsze. Kolejność reguł ma znaczenie, nie przestawiaj sekcji bez sprawdzenia wyglądu.
+## Kolejka radiowęzła i harmonogramy (cron jobs)
 
-## Dodawanie plakatu
+### Dlaczego dane idą przez GitHuba
 
-Patrz [`posters/README.md`](posters/README.md).
+Serwer radia nie zwraca nagłówków CORS dla zapytań z przeglądarki totemu, dlatego totem nie pobiera kolejki bezpośrednio z API radia. Zamiast tego workflow GitHub Actions `.github/workflows/queue.yml` (**Update radio queue**) pobiera kolejkę, sprawdza czy zawartość uległa zmianie i zapisuje `queue.json` na osobnej gałęzi `queue-data` (nadpisując historię jednym commitem). Totem odpytuje ten plik z `raw.githubusercontent.com` (adres w `CONFIG.queueUrl`).
 
-## Kolejka radiowęzła
+Osobna gałąź `queue-data` pozwala uniknąć uruchamiania wdrożeń GitHub Pages przy każdej zmianie kolejki (wdrożenia z `main` mają miękki limit buildów na godzinę, a aktualizacje kolejki nie wymagają przebudowy całej strony).
 
-Serwer radia nie wysyła nagłówków CORS, więc totem nie może pytać go bezpośrednio. Robi to za niego workflow GitHub Actions `.github/workflows/queue.yml` (nazwa w Actions: **Update radio queue**): pobiera aktualną kolejkę i zapisuje ją jako `queue.json` na osobnej gałęzi `queue-data` (jeden commit, za każdym razem nadpisywany). Totem czyta ten plik z `raw.githubusercontent.com` (adres w `CONFIG.queueUrl`) co 30 s.
+### Jak działają cron jobs w tym projekcie
 
-Dlaczego osobna gałąź: wdrożenie GitHub Pages z gałęzi `main` ma miękki limit 10 buildów na godzinę (średnio jeden na 6 minut), a każdy commit na `main` uruchamia build. Commity na `queue-data` budowania nie uruchamiają, więc kolejka może się zmieniać tak często, jak trzeba, bez wpływu na limit.
+**Cron job** to zadanie uruchamiane automatycznie według harmonogramu czasowego (np. co kilka minut, w wybrane dni tygodnia lub określonych godzinach). Standardowy zapis składa się z pięciu pól:
 
-Jak wyzwalana jest aktualizacja: sam harmonogram `schedule` w GitHub Actions działa „na tyle, na ile się da” i potrafi opóźniać lub pomijać przebiegi. Dlatego workflow jest wywoływany regularnie z zewnątrz przez **cron-job.org** (żądanie `POST` na endpoint `.../actions/workflows/queue.yml/dispatches` z tokenem PAT z uprawnieniem `workflow`, treścią `{"ref":"main"}` oraz nagłówkami `Authorization: Bearer ...` i `Accept: application/vnd.github+json`), z zachowaniem `workflow_dispatch` w pliku `.github/workflows/queue.yml`. Przebieg można też zawsze wymusić ręcznie: Actions → Update radio queue → Run workflow.
+```text
+┌───────────── minuta (0–59)
+│ ┌───────────── godzina (0–23)
+│ │ ┌───────────── dzień miesiąca (1–31)
+│ │ │ ┌───────────── miesiąc (1–12)
+│ │ │ │ ┌───────────── dzień tygodnia (0–6 lub 1–7, gdzie 0/7 to niedziela)
+│ │ │ │ │
+* * * * *
+```
 
-Uwaga na cache: nawet przy częstym wyzwalaniu workflow przez `cron-job.org`, `raw.githubusercontent.com` oraz przeglądarka mogą buforować odpowiedź `queue.json` przez kilka minut, a chwilowe błędy sieciowe nie powinny nadpisywać poprawnej listy komunikatem o niedostępności.
+* `*` — każda wartość,
+* `*/5` — co 5 jednostek,
+* `6-17` — zakres wartości (np. godziny),
+* `1-5` — dni tygodnia od poniedziałku do piątku.
+
+W tym projekcie harmonogramy działają dwutorowo:
+
+1. **Zewnętrzny harmonogram (`cron-job.org`):** wysyła żądanie `POST` na endpoint `https://api.github.com/repos/radio-SWITCH/totem/actions/workflows/queue.yml/dispatches` z nagłówkami `Authorization: Bearer <TOKEN>` (token PAT z uprawnieniem `workflow` oraz — dla repozytoriów prywatnych — `repo`) i `Accept: application/vnd.github+json` oraz treścią `{"ref":"main"}`. Dzięki temu wyzwala zdarzenie `workflow_dispatch` w regularnych odstępach czasu i w wybranej strefie czasowej (np. `Europe/Warsaw`).
+2. **Harmonogram w GitHub Actions (`on.schedule` w `queue.yml`):** działa jako zapasowy harmonogram w czasie UTC. Ponieważ GitHub traktuje `schedule` w trybie *best-effort* (przebiegi mogą być opóźniane lub pomijane przy obciążeniu), zewnętrzny cron zapewnia bardziej przewidywalne wyzwalanie.
+
+Uruchomienie można też zawsze wymusić ręcznie w zakładce **Actions → Update radio queue → Run workflow**.
+
+### Ważne uwagi techniczne
+
+* **Buforowanie (cache):** zarówno `raw.githubusercontent.com`, jak i przeglądarka na totemie mogą buforować `queue.json` przez kilka minut, więc zmiana kolejki na ekranie może pojawić się z opóźnieniem względem uruchomienia workflow.
+* **Obsługa błędów na totemie:** chwilowy błąd sieciowy lub opóźnienie pobierania nie powinny kasować aktualnie wyświetlanej kolejki ani zamieniać jej na komunikat o niedostępności — komunikat o braku pozycji powinien pojawiać się dopiero przy poprawnej odpowiedzi z pustą listą.
+* **Równoległe przebiegi i bezpieczeństwo:** w `queue.yml` warto utrzymać kontrolę współbieżności (`concurrency`), aby starsze uruchomienia nie blokowały nowszych, a token używany w `cron-job.org` należy traktować jako poufny (w razie ujawnienia należy go unieważnić i wygenerować nowy).
 
 ## Publikacja
 
-Strona jest publikowana przez GitHub Pages z gałęzi `main` (Settings → Pages → Deploy from a branch: `main`, folder `/ (root)`). Po `git push` zmiany pojawiają się zwykle w ciągu kilku minut (wbudowany workflow `pages-build-deployment`; jego nazwy nie da się zmienić). Budowanie uruchamia się tylko przy pushu na `main`.
-
-## Wszystko o cron jobs
-
-Cron job to zadanie uruchamiane automatycznie według harmonogramu czasowego, na przykład co kilka minut, codziennie o konkretnej godzinie albo tylko w wybrane dni tygodnia. W systemach uniksowych odpowiada za to demon `cron`, a w usługach chmurowych i webowych (takich jak `cron-job.org` czy GitHub Actions) harmonogram wywołuje skrypt, polecenie lub żądanie HTTP o zaplanowanej porze.
-
-Standardowy zapis cron składa się z pięciu pól oddzielonych spacjami: minuta (0–59), godzina (0–23), dzień miesiąca (1–31), miesiąc (1–12) oraz dzień tygodnia (0–6 lub 1–7, gdzie 0/7 to niedziela). Gwiazdka `*` oznacza każdą wartość, zapis `*/5` oznacza co 5 jednostek, zakres `6-17` oznacza godziny od 6 do 17, a `1-5` oznacza dni robocze od poniedziałku do piątku. Przykładowo `*/5 * * * 1-5` oznacza uruchamianie co 5 minut od poniedziałku do piątku przez całą dobę, a `*/5 6-17 * * 1-5` zawęża to do godzin 6–17 w strefie czasowej harmonogramu.
-
-W Twoim projekcie współpracują dwa mechanizmy: zewnętrzny harmonogram w `cron-job.org` oraz workflow `.github/workflows/queue.yml` w GitHub Actions. Serwis `cron-job.org` wysyła w określonym czasie żądanie `POST` na adres API GitHuba dla pliku `queue.yml` z nagłówkiem `Authorization: Bearer ...`, nagłówkiem `Accept: application/vnd.github+json` i treścią `{"ref":"main"}`, dzięki czemu wyzwala zdarzenie `workflow_dispatch`. GitHub Actions uruchamia wtedy runnera, pobiera dane z `https://radio.zsi.kielce.pl/api/public/queue`, sprawdza czy zawartość się zmieniła i nadpisuje `queue.json` na gałęzi `queue-data`.
-
-Przy korzystaniu z cron jobs warto pamiętać o kilku rzeczach: GitHub Actions liczy czas w strefie UTC (podczas gdy w `cron-job.org` możesz ustawić własną strefę, np. `Europe/Warsaw`), wbudowany `schedule` w GitHub Actions potrafi opóźniać lub pomijać uruchomienia, a `raw.githubusercontent.com` i przeglądarka mogą buforować plik `queue.json` przez kilka minut. Z tego powodu warto mieć w workflow ustawione `concurrency` z `cancel-in-progress: true` (żeby starsze przebiegi nie blokowały nowszych), chronić token dostępu przed ujawnieniem oraz obsłużyć w `script.js` sytuacje, gdy odpowiedź przyjdzie z opóźnieniem lub wystąpi chwilowy błąd sieciowy.
+Strona totemu i quizu jest publikowana przez GitHub Pages z gałęzi `main` (**Settings → Pages → Deploy from a branch: `main`**, folder `/ (root)`). Po wypchnięciu zmian na `main` uruchamia się wbudowany workflow `pages-build-deployment` i publikuje aktualizację zwykle w ciągu kilku minut.
