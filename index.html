@@ -386,6 +386,42 @@
         <img id="lightboxImage" src="" alt="">
     </div>
 
+<!-- ========== ŚNIEG I GRINCH ========== -->
+<div id="snowOverlay" class="snow-overlay" aria-hidden="true">
+    <div id="snowFlakes" class="snow-overlay__flakes"></div>
+    <div id="snowDrift" class="snow-overlay__drift"></div>
+    <div id="grinchLayer" class="grinch-layer">
+        <div class="grinch-layer__card">
+            <div class="grinch-layer__lights" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="grinch-layer__badge">🎄 GRINCH MÓWI: DOŚĆ ŚWIĄT! 🎄</div>
+            <div id="grinchArt" class="grinch-layer__art">
+                <img
+                    src="https://static.wikia.nocookie.net/evil/images/a/a3/GrinchKsi%C4%85%C5%BCka.png/revision/latest/scale-to-width-down/1000?cb=20230518193504&path-prefix=pl"
+                    alt="Grinch"
+                    class="grinch-layer__img"
+                    loading="eager"
+                    onerror="this.replaceWith(Object.assign(document.createElement('span'), { textContent: '💚🎄❄️' }))"
+                >
+            </div>
+            <p id="grinchMessage" class="grinch-layer__message">
+                Żadnych świąt nie będzie! Zakopałem wam totem pod toną śniegu!
+            </p>
+            <p id="snowClicksLeft" class="grinch-layer__counter">Odśnieżanie: zostało 5 kliknięć</p>
+            <div class="grinch-layer__footer">❄️ Kliknij w ekran, żeby pokonać Grincha ❄️</div>
+        </div>
+    </div>
+    <div id="grinchDefeatedToast" class="grinch-toast" role="status" aria-live="polite">
+        <div class="grinch-toast__inner">
+            <div class="grinch-toast__title">❄️ Grinch pokonany!</div>
+            <p id="grinchDefeatedText" class="grinch-toast__text">
+                Grinch zatrzymany na 90 minut — na ekranie zostaje tylko padający śnieg.
+            </p>
+            <div class="grinch-toast__sub">Wesołych Świąt życzy radiowęzeł SWITCH</div>
+        </div>
+    </div>
+</div>
     <script src="script.js"></script>
 </body>
 

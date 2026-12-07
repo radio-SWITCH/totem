@@ -44,7 +44,7 @@
 /* ==========================================================================
    RESET I BAZA
    ========================================================================== */
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 
 html { scroll-behavior: smooth; }
 
@@ -761,3 +761,285 @@ html.is-totem body::before { animation: none; }
 .queue-dur { font-family: var(--font-mono); font-size: 11.5px; color: var(--color-text-muted); }
 .queue-empty { padding: 14px; text-align: center; color: var(--color-text-muted); font-size: 14px; }
 html.is-totem .queue-list { text-align: left; }
+
+/* ==========================================================================
+   ŚNIEG I GRINCH
+   Źródło: lokalny efekt interaktywny totemu.
+   ========================================================================== */
+.snow-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.snow-overlay.is-interactive {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.snow-overlay__flakes {
+    position: absolute;
+    inset: 0;
+}
+
+.snow-flake {
+    position: absolute;
+    top: -18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffffff 0%, #f4f9ff 65%, rgba(220, 238, 255, 0.75) 100%);
+    will-change: transform, opacity;
+    animation:
+        snowFall var(--fall-duration, 8s) linear var(--fall-delay, 0s) infinite,
+        snowTwinkle var(--twinkle-duration, 3.2s) ease-in-out var(--twinkle-delay, 0s) infinite alternate;
+}
+
+@keyframes snowFall {
+    0% {
+        transform: translate3d(0, -20px, 0) rotate(0deg);
+    }
+    50% {
+        transform: translate3d(calc(var(--drift-x, 24px) * 0.65), 52vh, 0) rotate(180deg);
+    }
+    100% {
+        transform: translate3d(var(--drift-x, 24px), 106vh, 0) rotate(360deg);
+    }
+}
+
+@keyframes snowTwinkle {
+    0% {
+        opacity: var(--flake-min-opacity, 0.35);
+    }
+    100% {
+        opacity: var(--flake-max-opacity, 0.95);
+    }
+}
+
+.snow-overlay__drift {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0%;
+    background:
+        radial-gradient(ellipse at 18% 12%, rgba(255, 255, 255, 0.95) 0%, transparent 45%),
+        radial-gradient(ellipse at 62% 8%, rgba(255, 248, 225, 0.85) 0%, transparent 40%),
+        radial-gradient(ellipse at 88% 16%, rgba(255, 255, 255, 0.9) 0%, transparent 42%),
+        linear-gradient(to top, #dcebff 0%, #f7fbff 55%, #ffffff 100%);
+    border-top: 4px solid #ffd54f;
+    box-shadow:
+        0 -10px 30px rgba(255, 255, 255, 0.85),
+        0 -20px 44px rgba(255, 213, 79, 0.25);
+    transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+.grinch-layer {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background:
+        radial-gradient(circle at 50% 25%, rgba(198, 40, 40, 0.42), transparent 55%),
+        rgba(8, 24, 17, 0.72);
+    backdrop-filter: blur(4px);
+}
+
+.grinch-layer.is-visible {
+    display: flex;
+}
+
+.grinch-layer__card {
+    position: relative;
+    max-width: 560px;
+    width: 100%;
+    text-align: center;
+    padding: 36px 28px 26px;
+    border-radius: 26px;
+    background:
+        linear-gradient(155deg, rgba(25, 72, 46, 0.96) 0%, rgba(13, 38, 25, 0.97) 58%, rgba(58, 16, 22, 0.96) 100%);
+    color: #fffdf7;
+    border: 3px solid #f5c451;
+    box-shadow:
+        0 0 0 4px rgba(198, 40, 40, 0.65),
+        0 22px 54px rgba(0, 0, 0, 0.65),
+        0 0 38px rgba(123, 224, 99, 0.25);
+    transition: transform 0.12s ease;
+}
+
+.grinch-layer__card.is-shaken {
+    transform: scale(1.035) rotate(-1.6deg);
+}
+
+.grinch-layer__lights {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: -47px auto 14px;
+    padding: 0 12px;
+    max-width: 410px;
+}
+
+.grinch-layer__lights span {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    animation: xmasBlink 1.3s infinite alternate;
+}
+
+.grinch-layer__lights span:nth-child(4n + 1) {
+    background: #ff5252;
+    box-shadow: 0 0 12px #ff5252;
+}
+
+.grinch-layer__lights span:nth-child(4n + 2) {
+    background: #ffd54f;
+    box-shadow: 0 0 12px #ffd54f;
+    animation-delay: 0.25s;
+}
+
+.grinch-layer__lights span:nth-child(4n + 3) {
+    background: #69f0ae;
+    box-shadow: 0 0 12px #69f0ae;
+    animation-delay: 0.5s;
+}
+
+.grinch-layer__lights span:nth-child(4n) {
+    background: #ff80ab;
+    box-shadow: 0 0 12px #ff80ab;
+    animation-delay: 0.75s;
+}
+
+@keyframes xmasBlink {
+    from {
+        opacity: 0.4;
+        transform: scale(0.88);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.18);
+    }
+}
+
+.grinch-layer__badge {
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #b71c1c, #e53935, #b71c1c);
+    color: #fffdf7;
+    border: 1.5px solid #ffd54f;
+    box-shadow: 0 4px 16px rgba(183, 28, 28, 0.55);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    margin-bottom: 14px;
+}
+
+.grinch-layer__art {
+    line-height: 1.2;
+    margin-bottom: 14px;
+}
+
+.grinch-layer__img {
+    display: block;
+    width: 190px;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 18px;
+    border: 2.5px solid #ffd54f;
+    box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.5),
+        0 0 22px rgba(255, 213, 79, 0.28);
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.grinch-layer__message {
+    margin: 0 0 14px;
+    font-size: 21px;
+    line-height: 1.35;
+    font-weight: 700;
+    color: #fffdf7;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.grinch-layer__counter {
+    margin: 0 0 14px;
+    padding: 8px 16px;
+    display: inline-block;
+    border-radius: 12px;
+    background: linear-gradient(90deg, rgba(198, 40, 40, 0.35), rgba(255, 213, 79, 0.22));
+    border: 1.5px solid rgba(255, 213, 79, 0.65);
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffe082;
+}
+
+.grinch-layer__footer {
+    font-size: 14px;
+    color: #c8e6c9;
+    opacity: 0.95;
+}
+
+.grinch-toast {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.grinch-toast.is-visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.grinch-toast__inner {
+    max-width: 560px;
+    width: 100%;
+    padding: 32px 28px;
+    border-radius: 26px;
+    text-align: center;
+    color: #fffdf7;
+    background: linear-gradient(155deg, rgba(20, 64, 41, 0.97), rgba(145, 28, 34, 0.96));
+    border: 3px solid #ffd54f;
+    box-shadow:
+        0 0 0 4px rgba(198, 40, 40, 0.55),
+        0 22px 54px rgba(0, 0, 0, 0.65),
+        0 0 36px rgba(255, 213, 79, 0.35);
+    transform: scale(0.94);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.grinch-toast.is-visible .grinch-toast__inner {
+    transform: scale(1);
+}
+
+.grinch-toast__title {
+    font-size: 28px;
+    font-weight: 800;
+    color: #ffe082;
+    margin-bottom: 12px;
+}
+
+.grinch-toast__text {
+    margin: 0 0 14px;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.grinch-toast__sub {
+    font-size: 16px;
+    font-weight: 600;
+    color: #d7f5dc;
+}

@@ -44,6 +44,7 @@
      31. TRYB NOCNY
      32. PLAKAT
      33. PODPIĘCIE ZDARZEŃ HTML
+     34. GRINCH
    ========================================================================== */
 
 /* ==========================================================================
@@ -2330,3 +2331,210 @@ addEventListener('resize', applyTotem);
         btn.addEventListener('click', () => window.open(btn.dataset.openUrl, '_blank', 'noopener'));
     });
 })();
+
+
+/* ==========================================================================
+   ŚNIEG I GRINCH
+   Źródło: lokalny efekt interaktywny totemu.
+   ========================================================================== */
+const SNOW_CONFIG = {
+    activeWindowOnly: true,
+    startMonth: 12,
+    startDay: 7,
+    endMonth: 1,
+    endDay: 15,
+    flakeCount: 110,
+    driftGrowIntervalMs: 45000,
+    driftStepPercent: 10,
+    clicksToClear: 5,
+    grinchSuppressedAfterClearMs: 90 * 60 * 1000,
+    defeatedPopupDurationMs: 5000,
+    messages: [
+        'Żadnych świąt nie będzie! Zakopałem wam totem pod toną śniegu!',
+        'Po co komu święta i piosenki?! Zrobiłem tu własną śnieżycę — klikaj, jeśli dasz radę!',
+        'Odwołuję święta na tym ekranie! Zanim odkopiesz totem, zasypie was znowu!',
+        'Lampki zgaszone, prezenty schowane, a ekran pod śniegiem. Święta odwołane!',
+        'Zrobiłem wam darmowy mróz na korytarzu! Żadnego kolędowania, tylko łopata i klikanie!',
+        'I tak już po świętach... w mojej głowie! Kliknij kilka razy, jak chcesz to odkręcić.',
+        'Podkręciłem zamieć na maksa! Żadnych świąt nie będzie na tym totemie!',
+        'Myśleliście, że będzie miło i świątecznie? Haha, zasypałem was na zielono!'
+    ]
+};
+
+function isWithinSnowSeason(date = new Date(), config = SNOW_CONFIG) {
+    if (!config.activeWindowOnly) {
+        return true;
+    }
+
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    const currentMd = month * 100 + day;
+    const startMd = config.startMonth * 100 + config.startDay;
+    const endMd = config.endMonth * 100 + config.endDay;
+
+    if (startMd <= endMd) {
+        return currentMd >= startMd && currentMd <= endMd;
+    }
+
+    return currentMd >= startMd || currentMd <= endMd;
+}
+
+function randomBetween(min, max) {
+    return min + Math.random() * (max - min);
+}
+
+function initSnowAndGrinch() {
+    const overlay = document.getElementById('snowOverlay');
+    const flakesContainer = document.getElementById('snowFlakes');
+    const driftEl = document.getElementById('snowDrift');
+    const grinchLayer = document.getElementById('grinchLayer');
+    const grinchCard = grinchLayer?.querySelector('.grinch-layer__card');
+    const counterEl = document.getElementById('snowClicksLeft');
+    const messageEl = document.getElementById('grinchMessage');
+    const toastEl = document.getElementById('grinchDefeatedToast');
+    const toastTextEl = document.getElementById('grinchDefeatedText');
+
+    if (!overlay || !flakesContainer || !driftEl || !grinchLayer || !counterEl) {
+        return;
+    }
+
+    if (!isWithinSnowSeason()) {
+        return;
+    }
+
+    let driftPercent = 0;
+    let isBuried = false;
+    let clicksLeft = SNOW_CONFIG.clicksToClear;
+    let grinchSuppressedUntil = 0;
+    let lastMessageIndex = -1;
+    let toastTimeoutId = null;
+
+    function isGrinchSuppressed() {
+        return Date.now() < grinchSuppressedUntil;
+    }
+
+    function showDefeatedPopup() {
+        if (!toastEl) {
+            return;
+        }
+        const minutes = Math.round(SNOW_CONFIG.grinchSuppressedAfterClearMs / 60000);
+        if (toastTextEl) {
+            toastTextEl.textContent = `Grinch zatrzymany na ${minutes} min — na ekranie zostaje tylko padający śnieg.`;
+        }
+        toastEl.classList.add('is-visible');
+        if (toastTimeoutId) {
+            clearTimeout(toastTimeoutId);
+        }
+        toastTimeoutId = setTimeout(() => {
+            toastEl.classList.remove('is-visible');
+        }, SNOW_CONFIG.defeatedPopupDurationMs);
+    }
+
+    flakesContainer.innerHTML = '';
+    for (let i = 0; i < SNOW_CONFIG.flakeCount; i += 1) {
+        const flake = document.createElement('span');
+        flake.className = 'snow-flake';
+
+        const size = randomBetween(2.5, 11).toFixed(1);
+        const leftPercent = randomBetween(-3, 102).toFixed(2);
+        const fallDuration = randomBetween(4.5, 13.5).toFixed(2);
+        const fallDelay = (-randomBetween(0, 14)).toFixed(2);
+        const driftX = randomBetween(-65, 65).toFixed(1);
+        const twinkleDuration = randomBetween(2.2, 5.5).toFixed(2);
+        const twinkleDelay = (-randomBetween(0, 5)).toFixed(2);
+        const minOpacity = randomBetween(0.2, 0.5).toFixed(2);
+        const maxOpacity = randomBetween(0.7, 1.0).toFixed(2);
+
+        flake.style.width = `${size}px`;
+        flake.style.height = `${size}px`;
+        flake.style.left = `${leftPercent}%`;
+        flake.style.setProperty('--fall-duration', `${fallDuration}s`);
+        flake.style.setProperty('--fall-delay', `${fallDelay}s`);
+        flake.style.setProperty('--drift-x', `${driftX}px`);
+        flake.style.setProperty('--twinkle-duration', `${twinkleDuration}s`);
+        flake.style.setProperty('--twinkle-delay', `${twinkleDelay}s`);
+        flake.style.setProperty('--flake-min-opacity', minOpacity);
+        flake.style.setProperty('--flake-max-opacity', maxOpacity);
+
+        flakesContainer.appendChild(flake);
+    }
+
+    function pickMessage() {
+        const list = SNOW_CONFIG.messages;
+        if (!Array.isArray(list) || list.length === 0) {
+            return 'Żadnych świąt nie będzie! Kliknij kilka razy, żeby odśnieżyć totem.';
+        }
+        if (list.length === 1) {
+            return String(list[0]);
+        }
+        let idx = Math.floor(Math.random() * list.length);
+        if (idx === lastMessageIndex) {
+            idx = (idx + 1) % list.length;
+        }
+        lastMessageIndex = idx;
+        return String(list[idx]);
+    }
+
+    function triggerBuriedState() {
+        if (isGrinchSuppressed()) {
+            driftPercent = 0;
+            driftEl.style.height = '0%';
+            return;
+        }
+
+        isBuried = true;
+        clicksLeft = SNOW_CONFIG.clicksToClear;
+        driftPercent = 100;
+        driftEl.style.height = '100%';
+        overlay.classList.add('is-interactive');
+        grinchLayer.classList.add('is-visible');
+        counterEl.textContent = `Odśnieżanie: zostało ${clicksLeft} kliknięć`;
+        if (messageEl) {
+            messageEl.textContent = pickMessage();
+        }
+    }
+
+    function clearSnowCompletely() {
+        isBuried = false;
+        driftPercent = 0;
+        driftEl.style.height = '0%';
+        grinchLayer.classList.remove('is-visible');
+        overlay.classList.remove('is-interactive');
+        grinchSuppressedUntil = Date.now() + SNOW_CONFIG.grinchSuppressedAfterClearMs;
+        showDefeatedPopup();
+    }
+
+    overlay.addEventListener('click', () => {
+        if (!isBuried) {
+            return;
+        }
+
+        clicksLeft -= 1;
+        driftPercent = Math.max(0, (clicksLeft / SNOW_CONFIG.clicksToClear) * 100);
+        driftEl.style.height = `${driftPercent}%`;
+        counterEl.textContent = `Odśnieżanie: zostało ${Math.max(0, clicksLeft)} kliknięć`;
+
+        if (grinchCard) {
+            grinchCard.classList.remove('is-shaken');
+            void grinchCard.offsetWidth;
+            grinchCard.classList.add('is-shaken');
+        }
+
+        if (clicksLeft <= 0) {
+            clearSnowCompletely();
+        }
+    });
+
+    setInterval(() => {
+        if (isBuried || isGrinchSuppressed() || !isWithinSnowSeason()) {
+            return;
+        }
+        driftPercent = Math.min(100, driftPercent + SNOW_CONFIG.driftStepPercent);
+        driftEl.style.height = `${driftPercent}%`;
+        if (driftPercent >= 100) {
+            triggerBuriedState();
+        }
+    }, SNOW_CONFIG.driftGrowIntervalMs);
+}
+
+document.addEventListener('DOMContentLoaded', initSnowAndGrinch);
